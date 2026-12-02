@@ -95,6 +95,8 @@
       <details class="gd-q"><summary>Qui peut voir ma clé ?</summary><p>Personne. Elle est enregistrée dans la base et n'est plus affichée une fois collée, y compris pour toi.</p></details>
       <details class="gd-q"><summary>Changer de ${A("projet")}${T("liste")} ou arrêter la synchronisation</summary><p>Dans Mon profil, le crayon permet de changer de ${A("projet")}${T("liste")} et la corbeille de délier l'outil. Les ${A("tâches")}${T("cartes")} déjà créées restent dans ton outil.</p></details>`,
   };
+  KP.guides = GUIDES; /* 2.12 : teams.js y ajoute son guide */
+  KP.guideAide = { IMG, ui, chev, etape };
   KP.guide = (k) => {
     const g = GUIDES[k]; if (!g) return;
     document.querySelectorAll("dialog.gd").forEach((x) => x.close());

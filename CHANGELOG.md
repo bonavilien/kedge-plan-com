@@ -2,6 +2,16 @@
 
 Généré depuis `site/js/version.js` par `node scripts/version.mjs`. Ne pas modifier à la main.
 
+## 2.12 · 2026-12-02
+
+- Chaque lundi à 9 h, chacun reçoit dans Teams le récapitulatif de sa semaine : les demandes qui l'attendent et ses actions des deux semaines à venir, avec un lien vers chaque fiche
+- Du mardi au vendredi à 9 h, un message part seulement s'il y a une nouvelle demande datée ou une demande à rendre le lendemain (le vendredi : à rendre lundi)
+- Une personne reçoit au plus un message par jour, et aucun quand elle n'a rien à faire ; les rappels J-30, J-15 et J-7 et les messages pour info restent dans le récapitulatif du lundi
+- Le flux se crée une fois dans Power Automate, avec un guide pas à pas, puis son adresse se colle dans Réglages, Suivi (administrateur seulement)
+- Pendant le test, seul l'administrateur reçoit les messages ; une case les ouvre ensuite à toute l'équipe
+- Chacun peut couper ses messages Teams dans Réglages, Mon profil
+- Script 2.12_0041 à coller une fois dans Supabase ; sans lui, rien ne change
+
 ## 2.11.1 · 2026-11-26
 
 - Messages de la fiche : chaque carte montre qui écrit, avec sa photo, puis une flèche vers le ou les destinataires
