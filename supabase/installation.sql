@@ -2,7 +2,7 @@
 -- Plan de com : installation complète de la base, en une fois.
 -- Sur un projet Supabase NEUF : SQL Editor, New query, coller tout ce fichier, Run.
 -- Supabase peut prévenir d'opérations « destructives » : c'est normal, confirmer.
--- Fabriqué par scripts/installation.mjs à partir de supabase/migrations (40 scripts, dernier : 0041_messages_teams.sql).
+-- Fabriqué par scripts/installation.mjs à partir de supabase/migrations (41 scripts, dernier : 0042_teams_correctif.sql).
 -- Ne pas le modifier à la main.
 -- =====================================================================
 begin;
@@ -3844,6 +3844,32 @@ do $$ begin
   end if;
 end $$;
 insert into kplan_private.migrations (name) values ('0041_messages_teams.sql');
+
+-- ---------------------------------------------------------------------
+-- 0042_teams_correctif.sql
+-- ---------------------------------------------------------------------
+-- 2.12.1 : enregistrer l'adresse du flux Teams échouait (« UPDATE requires a WHERE clause »).
+-- Supabase refuse une modification sans condition, même sur une table d'une seule ligne : on ajoute « where id ».
+create or replace function public.teams_regler(p_adresse text, p_equipe boolean, p_site text, p_app text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'seul l''administrateur règle les messages Teams' using errcode = '42501'; end if;
+  if p_adresse is not null and btrim(p_adresse) <> '' and btrim(p_adresse) !~ '^https://[^ ]+$' then
+    raise exception 'l''adresse du flux doit commencer par https://' using errcode = '22023';
+  end if;
+  insert into public.teams_conf (id) values (true) on conflict do nothing;
+  update public.teams_conf set
+    adresse = case when p_adresse is null then adresse else nullif(btrim(p_adresse), '') end,
+    equipe = coalesce(p_equipe, equipe),
+    site = coalesce(nullif(btrim(p_site), ''), site),
+    app = coalesce(nullif(btrim(p_app), ''), app),
+    modifie_at = now()
+  where id;
+  return public.teams_etat();
+end $$;
+revoke execute on function public.teams_regler(text, boolean, text, text) from public, anon;
+grant execute on function public.teams_regler(text, boolean, text, text) to authenticated;
+insert into kplan_private.migrations (name) values ('0042_teams_correctif.sql');
 
 commit;
 -- Terminé. Étape suivante du guide : créer ton compte (Authentication > Add user). Le premier compte devient pilote.
