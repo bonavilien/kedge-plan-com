@@ -41,7 +41,7 @@
     marketing: { k: "marketing", nom: "la Dir. marketing et recrutement", court: "Dir. marketing" }, programme: { k: "programme", nom: "la Direction du Programme", court: "Dir. Programme" } };
 
   /* ---------- lecture : tout, d'un coup (l'équipe est petite) ---------- */
-  let photoCol = false, teamsCol = false;
+  let photoCol = false;
   async function load() {
     manque = {};
     const all = (t, order) => run(sb.from(t).select("*").order(order));
@@ -76,14 +76,13 @@
     blk.filter((b) => !b.leve && b.why.startsWith(TRANCHER)).forEach((b) => { (blocks[b.item] = blocks[b.item] || []).push(b.id); raisons[b.item] = raisonDe(b.why); });
     /* la photo de chacun (2.7, script 0034) : une base sans la colonne n'affiche que les initiales et ne propose pas d'en ajouter */
     photoCol = prof.some((p) => "photo" in p);
-    teamsCol = prof.some((p) => "teams" in p); /* 2.12 : la colonne arrive avec le script 0041 */
     const people = prof.map((p) => ({ k: p.id, nom: p.nom || "Sans nom", fonction: p.fonction || "", role: p.visiteur ? "lecteur" : p.chef ? "pilote" : p.svc ? "service" : "lecteur", admin: !!p.admin, svc: p.svc || "", photo: KP.photoSure(p.photo) }));
     const prefs = {};
     prof.forEach((p) => { if (p.version) prefs[p.id] = { version: p.version }; });
     const mine = ans.find((a) => a.key === "v2");
     let own = {}; try { own = mine ? JSON.parse(mine.val) : {}; } catch (e) {}
     const me = prof.find((p) => p.id === user.id) || {};
-    prefs[user.id] = { ...own, version: me.version || "", notif: { demandes: me.notif_demandes !== false, changements: me.notif_changements !== false, creations: !!me.notif_all, teams: me.teams !== false } };
+    prefs[user.id] = { ...own, version: me.version || "", notif: { demandes: me.notif_demandes !== false, changements: me.notif_changements !== false, creations: !!me.notif_all } };
     const m = Object.fromEntries(meta.map((x) => [x.k, x.v]));
     const data = {
       v: 0, seq: 0, moi: user.id, people, prefs,
@@ -293,7 +292,7 @@
     const a = db.prefs[user.id] || {}, b = shadow.prefs[user.id] || {};
     const perso = (p) => { const { notif, version, versionVue, ...rest } = p; return rest; };
     if (!same(perso(a), perso(b))) ops.push(() => run(sb.from("answers").upsert({ key: "v2", val: JSON.stringify(perso(a)) }, { onConflict: "user_id,key" })));
-    if (!same(a.notif, b.notif) && a.notif) ops.push(() => run(sb.from("profiles").update({ notif_all: !!a.notif.creations, notif_demandes: a.notif.demandes !== false, notif_changements: a.notif.changements !== false, ...(teamsCol ? { teams: a.notif.teams !== false } : {}) }).eq("id", user.id)));
+    if (!same(a.notif, b.notif) && a.notif) ops.push(() => run(sb.from("profiles").update({ notif_all: !!a.notif.creations, notif_demandes: a.notif.demandes !== false, notif_changements: a.notif.changements !== false }).eq("id", user.id)));
     if (a.version && a.version !== b.version) ops.push(() => run(sb.from("profiles").update({ version: a.version }).eq("id", user.id)).catch(() => {}));
     return ops;
   }
@@ -455,10 +454,6 @@
     store.tele = (type, txt, detail = {}) => { if (KP.me().role === "lecteur") return; sb.from("suivi").insert({ type, txt: String(txt).slice(0, 500), detail, version: String((KP.VERSION || {}).n || "").slice(0, 20), qui: type === "ecran" ? null : user.id }).then(() => {}, () => {}); };
     store.listSuivi = async () => { const { data, error } = await sb.from("suivi").select("id,type,txt,detail,version,qui,quand").order("quand", { ascending: false }).limit(2000); if (error) throw error; return data.map((r) => ({ ...r, quand: Date.parse(r.quand) })); };
     store.clearSuivi = async () => { const { error } = await sb.from("suivi").delete().gt("id", 0); if (error) throw error; };
-    /* 2.12 : les messages Teams (script 0041) ; sans le script, teamsEtat rend null et rien ne s'affiche */
-    store.teamsEtat = async () => { const { data, error } = await sb.rpc("teams_etat"); if (error) return null; return data; };
-    store.teamsRegler = async (o) => run(sb.rpc("teams_regler", { p_adresse: o.adresse === undefined ? null : o.adresse, p_equipe: o.equipe === undefined ? null : !!o.equipe, p_site: location.origin + location.pathname, p_app: KP.marque.app }));
-    store.teamsEssai = async () => run(sb.rpc("teams_essai"));
     store.canEdit = (it) => { const u = KP.me(); return u.role === "pilote" || (u.role === "service" && !!it && it.variant !== "partenariat" && it.svc === u.svc); };
     /* l'écran de connexion s'efface par-dessus l'appli déjà affichée */
     const el = document.getElementById("login"); if (el) { el.classList.add("sort"); setTimeout(() => el.remove(), 380); }

@@ -5,8 +5,8 @@
    (il met à jour version.json, sw.js et CHANGELOG.md, et vérifie que tout concorde). */
 window.KP = window.KP || {};
 window.KP.VERSIONS = [
+  { n: "2.12.1", date: "2026-12-02", notes: ["Les messages Teams sont retirés : le flux Power Automate ne peut pas être appelé par l'appli chez KEDGE", "La partie « Messages Teams » disparaît de Réglages, Suivi, et la case correspondante de Mon profil"] },
   { n: "2.12.0", date: "2026-12-02",
-    nouveau: [{ ic: "chat", t: "Messages Teams", d: "L'appli peut envoyer à chacun un message Teams : le récapitulatif du lundi, les nouvelles demandes et la veille d'une échéance. Ils se règlent dans Réglages, Suivi.", guide: "teams", pour: "admin" }],
     notes: ["Chaque lundi à 9 h, chacun reçoit dans Teams le récapitulatif de sa semaine : les demandes qui l'attendent et ses actions des deux semaines à venir, avec un lien vers chaque fiche", "Du mardi au vendredi à 9 h, un message part seulement s'il y a une nouvelle demande datée ou une demande à rendre le lendemain (le vendredi : à rendre lundi)", "Une personne reçoit au plus un message par jour, et aucun quand elle n'a rien à faire ; les rappels J-30, J-15 et J-7 et les messages pour info restent dans le récapitulatif du lundi", "Le flux se crée une fois dans Power Automate, avec un guide pas à pas, puis son adresse se colle dans Réglages, Suivi (administrateur seulement)", "Pendant le test, seul l'administrateur reçoit les messages ; une case les ouvre ensuite à toute l'équipe", "Chacun peut couper ses messages Teams dans Réglages, Mon profil", "Script 2.12_0041 à coller une fois dans Supabase ; sans lui, rien ne change"] },
   { n: "2.11.1", date: "2026-11-26", notes: ["Messages de la fiche : chaque carte montre qui écrit, avec sa photo, puis une flèche vers le ou les destinataires", "Un message envoyé à plusieurs personnes n'apparaît plus qu'une fois", "Chaque réponse affiche le nom de la personne qui a répondu"] },
   { n: "2.11.0", date: "2026-11-26",
