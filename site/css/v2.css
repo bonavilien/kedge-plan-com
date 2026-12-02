@@ -1840,9 +1840,3 @@ dialog.gd { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32p
   .pub-marque b { font-size: 15px; }
 }
 
-/* 2.12 : Réglages > Suivi, messages Teams (administrateur) */
-.tm .tm-rythme { margin-top: -6px; max-width: 68ch; }
-.tm-ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
-.tm-ligne .input { flex: 1 1 320px; min-width: 0; }
-.tm-ok { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; margin-right: 6px; }
-.tm-ok svg { width: 16px; height: 16px; color: var(--ok-ink); }

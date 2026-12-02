@@ -2,6 +2,11 @@
 
 Généré depuis `site/js/version.js` par `node scripts/version.mjs`. Ne pas modifier à la main.
 
+## 2.12.1 · 2026-12-02
+
+- Les messages Teams sont retirés : le flux Power Automate ne peut pas être appelé par l'appli chez KEDGE
+- La partie « Messages Teams » disparaît de Réglages, Suivi, et la case correspondante de Mon profil
+
 ## 2.12 · 2026-12-02
 
 - Chaque lundi à 9 h, chacun reçoit dans Teams le récapitulatif de sa semaine : les demandes qui l'attendent et ses actions des deux semaines à venir, avec un lien vers chaque fiche
